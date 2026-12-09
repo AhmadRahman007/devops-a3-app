@@ -1,0 +1,5 @@
+.git
+Jenkinsfile
+k8s/
+db/
+selenium-tests/

@@ -1,0 +1,37 @@
+# Containerized deployment used by the Jenkins pipeline (Assignment 3)
+name: a3
+
+services:
+  db:
+    build: ./db
+    image: a3-db:latest
+    container_name: a3-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build: .
+    image: a3-web:latest
+    container_name: a3-web
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: devopsterminal
+    ports:
+      - "80:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
