@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: grader, namespace: kube-system}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: grader-token
+  namespace: kube-system
+  annotations: {kubernetes.io/service-account.name: grader}
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: grader-read}
+rules:
+- apiGroups: [""]
+  resources: [nodes, pods, services, namespaces, persistentvolumeclaims]
+  verbs: [get, list]
+- apiGroups: [apps]
+  resources: [deployments]
+  verbs: [get, list]
+- apiGroups: [autoscaling]
+  resources: [horizontalpodautoscalers]
+  verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: grader-read}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: grader-read}
+subjects: [{kind: ServiceAccount, name: grader, namespace: kube-system}]
